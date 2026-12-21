@@ -1,1 +1,19 @@
-{"name":"twiggy-genie","private":true,"type":"module","scripts":{"test":"node --experimental-strip-types --test test/*.test.ts"},"devDependencies":{"@electric-sql/pglite":"^0.2.17"}}
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "seed": "node --env-file=.env --experimental-strip-types server/seed.ts",
+    "start": "node --env-file=.env --experimental-strip-types server/index.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "zod": "^3.25.76"
+  }
+}

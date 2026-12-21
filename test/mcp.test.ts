@@ -1,0 +1,27 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import {createApp, type WithDb} from '../server/app.ts';
+test('order over MCP', async t => {
+  t.mock.timers.enable({apis: ['Date'], now: new Date('2026-12-21T12:00:00+05:30')});
+  const db = new PGlite(); await db.exec(readFileSync('db/schema.sql','utf8'));
+  for (const n of ['restaurants','dishes']) await db.query(`insert into ${n} select * from json_populate_recordset(null::${n}, $1)`, [readFileSync(`data/${n}.json`,'utf8')]);
+  let queue: Promise<unknown> = Promise.resolve();
+  const withDb: WithDb = fn => { const r = queue.then(() => fn(db)); queue = r.catch(() => {}); return r; };
+  const server = createApp(withDb).listen(0); const base = `http://localhost:${(server.address() as any).port}`;
+  const {token} = await (await fetch(`${base}/api/eval/token`, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({diet:'veg', allergens:['peanut'], city:'Bengaluru'})})).json() as any;
+  assert.equal((await fetch(`${base}/mcp`, {method:'POST'})).status, 401);
+  const c = new Client({name:'t', version:'1'});
+  await c.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {requestInit:{headers:{authorization:`Bearer ${token}`}}}));
+  assert.equal((await c.listTools()).tools.length, 8);
+  const call = async (name: string, args = {}) => await c.callTool({name, arguments: args}) as any;
+  const found = (await call('search_restaurants', {max_price: 300})).structuredContent.restaurants[0];
+  assert.ok(found.dishes.every((d: any) => !d.allergens.includes('peanut')));
+  await call('add_to_cart', {dish_id: found.dishes[0].dish_id, quantity: 2});
+  assert.match((await call('add_to_cart', {dish_id: 'D0002'})).content[0].text, /DIET|NOT_AVAILABLE/);
+  const p = (await call('preview_order')).structuredContent;
+  const o = (await call('place_order', {confirmation_id: p.confirmation_id})).structuredContent;
+  assert.equal((await call('cancel_order', {order_id: o.order_id})).structuredContent.status, 'CANCELLED');
+  await c.close(); server.close();
+});

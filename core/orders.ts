@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { violation, isOpen } from './rules.ts';
 /** db must be ONE connection (not a pool), so the transaction holds. */
-type DB = { query(sql: string, params?: unknown[]): Promise<{rows: any[]}> };
+export type DB = { query(sql: string, params?: unknown[]): Promise<{rows: any[]}> };
 
 async function loadCart(db: DB, userId: string, now: Date) {
   const user = (await db.query('select * from users where id=$1 for update', [userId])).rows[0];
@@ -20,7 +20,7 @@ async function loadCart(db: DB, userId: string, now: Date) {
   const hash = createHash('sha256').update(JSON.stringify([lines, user.lat, user.lng, user.address])).digest('hex');
   return {user, lines, total, hash};
 }
-async function tx<T>(db: DB, fn: () => Promise<T>): Promise<T> {
+export async function tx<T>(db: DB, fn: () => Promise<T>): Promise<T> {
   await db.query('begin');
   try { const out = await fn(); await db.query('commit'); return out; }
   catch (e) { await db.query('rollback'); throw e; }

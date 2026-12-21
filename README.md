@@ -1,5 +1,7 @@
 # Twiggy Genie
+Needs Node 22.6+. Put `DATABASE_URL` in `.env`, then `npm install`, `npm test`, `npm run seed` (once), `npm start`.
 
-Foundation only: schema, guardrails, preview/place, eval-token logic.
+Test token: `POST /api/eval/token` with `{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}`.
+MCP: Streamable HTTP at `/mcp`, header `Authorization: Bearer <token>`.
 
-`npm install && npm test` (Node 22.6+)
+Limits: orders follow restaurant opening hours (IST). `confirm_large_order` is set by the calling client, so it does not prove a human agreed.
