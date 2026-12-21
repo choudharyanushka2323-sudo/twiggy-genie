@@ -7,3 +7,5 @@ MCP: Streamable HTTP at `/mcp`, header `Authorization: Bearer <token>`.
 Limits: orders follow restaurant opening hours (IST). `confirm_large_order` is set by the calling client, so it does not prove a human agreed.
 
 Genie web app: open http://localhost:3000. Needs `GEMINI_API_KEY` in `.env` (optional `GEMINI_MODEL`). The app, not the model, places orders after you type yes. Allergen rules use the saved profile, so set allergies there.
+
+`npm run eval` runs 25 intents on an in-memory database and writes `evals/RESULTS.md`. Delete `evals/results-*.json` to start fresh.

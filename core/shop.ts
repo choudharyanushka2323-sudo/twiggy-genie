@@ -11,7 +11,7 @@ export async function search(db: DB, uid: string, f: any, now = new Date()) {
   return {restaurants: rs.map(r => ({restaurant_id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating,
     dishes: ds.filter(d => d.restaurant_id === r.id && !violation(u, d) && (!f.veg_only || d.veg_type === 'veg')
       && d.price <= (f.max_price ?? Infinity) && d.spice_level >= (f.min_spice ?? 1)
-      && (!f.query || d.name.toLowerCase().includes(f.query.toLowerCase())))
+      && (!f.query || `${d.name} ${r.name}`.toLowerCase().includes(f.query.toLowerCase())))
       .map(d => view(u, r, d)).filter(d => d.eta_minutes <= (f.max_eta_minutes ?? Infinity)).slice(0, 3)
   })).filter(r => r.dishes.length).slice(0, 8)};
 }

@@ -27,3 +27,4 @@ $('#send').onsubmit=async e=>{e.preventDefault();const message=$('#msg').value.t
     else $('#cart').innerText=v.items.length?v.items.map(i=>i.qty+' × '+i.name+' ₹'+i.qty*i.price).join('\n')+'\nTotal ₹'+v.total:'Empty'}}
  }catch{add('bot','Connection problem. Try again.')}btn.disabled=false};
 </script>
+<style>[hidden]{display:none!important}</style>
