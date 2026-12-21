@@ -1,0 +1,1 @@
+{"name":"twiggy-genie","private":true,"type":"module","scripts":{"test":"node --experimental-strip-types --test test/*.test.ts"},"devDependencies":{"@electric-sql/pglite":"^0.2.17"}}

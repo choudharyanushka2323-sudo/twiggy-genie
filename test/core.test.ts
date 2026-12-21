@@ -1,0 +1,22 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {previewOrder, placeOrder} from '../core/orders.ts'; import {createEvalUser} from '../server/evalToken.ts';
+const load = (f: string) => JSON.parse(readFileSync(f,'utf8'));
+test('confirmation and guardrails against real SQL', async () => {
+  const db = new PGlite(); await db.exec(readFileSync('db/schema.sql','utf8'));
+  for (const t of ['restaurants','dishes']) await db.query(`insert into ${t} select * from json_populate_recordset(null::${t}, $1)`, [JSON.stringify(load(`data/${t}.json`))]);
+  await createEvalUser(db, {diet:'veg', allergens:['peanuts'], city:'Bengaluru', budget:500});
+  const u = (await db.query<any>('select id from users')).rows[0].id;
+  const noon = new Date('2026-12-21T12:00:00+05:30');
+  const add = (d: string, q=1) => db.query('insert into cart_items values($1,$2,$3) on conflict(user_id,dish_id) do update set qty=$3', [u,d,q]);
+  await add('D0002'); await assert.rejects(previewOrder(db,u,noon), /DIET/);
+  await db.query('delete from cart_items'); await add('D0001');
+  const a = await previewOrder(db,u,noon);
+  await add('D0001',2); await assert.rejects(placeOrder(db,u,a.confirmation_id,false,noon), /INVALID/);
+  const b = await previewOrder(db,u,noon);
+  await assert.rejects(placeOrder(db,u,b.confirmation_id,false,new Date(+noon+6*60_000)), /INVALID/);
+  assert.equal((await placeOrder(db,u,b.confirmation_id,false,noon)).status, 'PLACED');
+  await add('D0001',2); await assert.rejects(placeOrder(db,u,b.confirmation_id,false,noon), /INVALID/);
+  await add('D0001',6); const big = await previewOrder(db,u,noon);
+  await assert.rejects(placeOrder(db,u,big.confirmation_id,false,noon), /LARGE/);
+});
