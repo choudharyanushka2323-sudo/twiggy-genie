@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Genie</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:900px;margin:auto;padding:16px}main{display:flex;gap:16px;flex-wrap:wrap}
+#chat{flex:2;min-width:280px}aside{flex:1;min-width:200px;border:1px solid #8886;border-radius:8px;padding:12px;height:max-content}
+#log div{white-space:pre-wrap;margin:8px 0}.me{text-align:right;font-weight:600}.tool{font:12px monospace;opacity:.7}input,select,button{font:inherit;padding:6px}#msg{width:75%}</style>
+<h1>Genie</h1>
+<form id="setup">City <select name="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+Diet <select name="diet"><option>veg<option>jain<option>eggetarian<option>nonveg</select>
+<input name="allergens" placeholder="allergens: peanut, dairy"> Budget <input name="budget" type="number" value="500" min="1"> <button>Start</button></form>
+<main hidden><section id="chat"><div id="log"></div><form id="send"><input id="msg" autocomplete="off" placeholder="Something spicy under ₹300"> <button>Send</button></form></section>
+<aside><b>Cart</b><div id="cart">Empty</div></aside></main>
+<script>
+const $=s=>document.querySelector(s);let token;
+const add=(cls,text='')=>{const d=document.createElement('div');d.className=cls;d.textContent=text;$('#log').append(d);return d};
+$('#setup').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const r=await fetch('/api/eval/token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...f,budget:+f.budget,allergens:f.allergens.split(',').map(s=>s.trim()).filter(Boolean)})});
+ if(!r.ok)return alert('Check the profile. Allergens: dairy, gluten, soy, peanut, tree_nut, egg, shellfish');
+ token=(await r.json()).token;e.target.hidden=true;$('main').hidden=false};
+$('#send').onsubmit=async e=>{e.preventDefault();const message=$('#msg').value.trim(),btn=e.target.querySelector('button');if(!message||btn.disabled)return;
+ $('#msg').value='';btn.disabled=true;add('me',message);let bubble;
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,message})});
+  let buf='';const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
+  for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const lines=buf.split('\n');buf=lines.pop();
+   for(const l of lines){const v=JSON.parse(l);
+    if(v.type==='text'){bubble??=add('bot');bubble.textContent+=v.text}
+    else if(v.type==='tool'){bubble=null;add('tool','→ '+v.name+' '+JSON.stringify(v.args))}
+    else if(v.type==='result')add('tool',(v.ok?'✓ ':'✗ ')+v.name+' '+v.detail);
+    else $('#cart').innerText=v.items.length?v.items.map(i=>i.qty+' × '+i.name+' ₹'+i.qty*i.price).join('\n')+'\nTotal ₹'+v.total:'Empty'}}
+ }catch{add('bot','Connection problem. Try again.')}btn.disabled=false};
+</script>
