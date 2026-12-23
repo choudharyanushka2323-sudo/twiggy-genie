@@ -7,7 +7,8 @@
     "seed": "node --env-file=.env --experimental-strip-types server/seed.ts",
     "start": "node --env-file=.env --experimental-strip-types server/index.ts",
     "eval": "node --env-file=.env --experimental-strip-types evals/run.ts",
-    "migrate": "node --env-file=.env --experimental-strip-types server/migrate.ts"
+    "migrate": "node --env-file=.env --experimental-strip-types server/migrate.ts",
+    "start:prod": "node --experimental-strip-types server/index.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17"
