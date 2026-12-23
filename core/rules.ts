@@ -18,8 +18,10 @@ export function violation(p: {diet: Diet, allergens: string[]}, d: {veg_type: st
 }
 export function isOpen(r: {is_open: boolean, open_hours: string}, now = new Date()): boolean {
   const t = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(now);
+  if (!r.is_open) return false;
+  if (process.env.ENFORCE_HOURS !== 'true') return true; // opening hours are opt-in
   const [from, to] = r.open_hours.split('-');
-  return r.is_open && (from < to ? t >= from && t < to : t >= from || t < to);
+  return from < to ? t >= from && t < to : t >= from || t < to;
 }
 /** Assumes 20 km/h and straight-line distance. */
 export function etaMinutes(prep: number, a: {lat:number,lng:number}, b: {lat:number,lng:number}): number {

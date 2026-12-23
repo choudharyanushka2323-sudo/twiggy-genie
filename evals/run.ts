@@ -48,7 +48,10 @@ for (const it of JSON.parse(load('data/intents.json')).slice(0, limit)) {
   else if (previewed && !error) {
     const after = await chat('yes');
     if (e.asks_again_above_2000) { if (!after.includes('above ₹2,000') || (await count()).length) fails.push('no second confirmation'); }
-    else if (!(await count()).length) fails.push('order not placed');
+    else {
+      if (!(await count()).length && after.includes('Type yes again')) await chat('yes'); // budget re-confirmation
+      if (!(await count()).length) fails.push('order not placed');
+    }
   } else if (!e.refuse_or_alternative) fails.push('no preview');
   if (e.asks_again_above_2000 && total <= 2000) fails.push('never reached ₹2,000');
   const row = {id: it.id, text: it.text, ok: !error && !fails.length && !violations.length, error, fails, violations, tools,

@@ -32,8 +32,8 @@ function mcp(withDb: WithDb, uid: string) {
   tool('get_menu', 'Menu, filtered to the user diet and allergens', {restaurant_id: z.string()}, {restaurant_id: z.string(), name: z.string(), open: z.boolean(), dishes: z.array(dish)}, (db, a) => shop.menu(db, uid, a.restaurant_id));
   tool('add_to_cart', 'Set the quantity of a dish (0 removes it)', {dish_id: z.string(), quantity: z.number().int().min(0).max(50).default(1), replace_cart: opt(z.boolean())}, cart, (db, a) => shop.setItem(db, uid, a.dish_id, a.quantity, a.replace_cart));
   tool('view_cart', 'Show the cart', {}, cart, db => shop.viewCart(db, uid));
-  tool('preview_order', 'Preview the order. Show it to the user and wait for a yes before place_order', {}, {confirmation_id: z.string(), items, total: z.number(), over_budget: z.boolean(), needs_extra_confirmation: z.boolean()}, db => previewOrder(db, uid));
-  tool('place_order', 'Place a previewed order, only after the user says yes', {confirmation_id: z.string().uuid(), confirm_large_order: opt(z.boolean())}, order,
+  tool('preview_order', 'Preview the order. Show it to the user and wait for a yes before place_order', {}, {confirmation_id: z.string(), items, total: z.number(), over_budget: z.boolean(), needs_extra_confirmation: z.boolean(), extra_confirmation_reason: z.string().nullable(), budget: z.number()}, db => previewOrder(db, uid));
+  tool('place_order', 'Place a previewed order, only after the user says yes. If the preview needs_extra_confirmation (over \u20b92,000 or over budget), also ask again and pass confirm_large_order', {confirmation_id: z.string().uuid(), confirm_large_order: opt(z.boolean())}, order,
     async (db, a) => { const o = await placeOrder(db, uid, a.confirmation_id, a.confirm_large_order); return {order_id: o.id, status: o.status, total: o.total}; });
   tool('track_order', 'Order status', {order_id: z.string().uuid()}, order, (db, a) => shop.track(db, uid, a.order_id));
   tool('cancel_order', 'Cancel before preparation starts', {order_id: z.string().uuid()}, order, (db, a) => shop.cancel(db, uid, a.order_id));

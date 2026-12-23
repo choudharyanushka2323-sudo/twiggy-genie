@@ -33,7 +33,7 @@ export const gemini: LLM = async (contents, tools, onText) => {
   return parts;
 };
 
-type Session = {history: any[], pending?: {id: string, large: boolean, asked?: boolean}, busy?: boolean};
+type Session = {history: any[], pending?: {id: string, large: boolean, note: string, asked?: boolean}, busy?: boolean};
 const YES = /^\s*(yes|yes please|confirm|haan|ha)[\s.!]*$/i;
 
 export function genie(app: Express, base: () => string, llm: LLM = gemini) {
@@ -62,7 +62,7 @@ export function genie(app: Express, base: () => string, llm: LLM = gemini) {
       s.history.push({role: 'user', parts: [{text: message}]});
       if (pending && YES.test(message)) {
         // The order is placed by code, never by the model.
-        if (pending.large && !pending.asked) { s.pending = {...pending, asked: true}; say('This order is above ₹2,000. Type yes again to place it.'); }
+        if (pending.large && !pending.asked) { s.pending = {...pending, asked: true}; say(pending.note); }
         else {
           const o = await call('place_order', {confirmation_id: pending.id, confirm_large_order: pending.large});
           say(o.error ? `Not placed: ${o.error}` : `Order placed: ₹${o.total}. Order id ${o.order_id}`);
@@ -86,7 +86,7 @@ export function genie(app: Express, base: () => string, llm: LLM = gemini) {
           }
           s.history.push({role: 'user', parts: results});
           if (preview) {
-            s.pending = {id: preview.confirmation_id, large: preview.needs_extra_confirmation};
+            s.pending = {id: preview.confirmation_id, large: preview.needs_extra_confirmation, note: preview.extra_confirmation_reason === 'LARGE' ? 'This order is above ₹2,000. Type yes again to place it.' : `This order is ₹${preview.total}, above your budget of ₹${preview.budget}. Type yes again to place it.`};
             say(`\nYour order:\n${preview.items.map((i: any) => `${i.qty} × ${i.name}: ₹${i.qty * i.price}`).join('\n')}\nTotal ₹${preview.total}${preview.over_budget ? ' (over your budget)' : ''}\nType yes to place it.`);
             break;
           }

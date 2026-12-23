@@ -26,7 +26,7 @@ test('order over MCP', async t => {
   await call('add_to_cart', {dish_id: found.dishes[0].dish_id, quantity: 2});
   assert.match((await call('add_to_cart', {dish_id: 'D0002'})).content[0].text, /DIET|NOT_AVAILABLE/);
   const p = (await call('preview_order')).structuredContent;
-  const o = (await call('place_order', {confirmation_id: p.confirmation_id})).structuredContent;
+  const o = (await call('place_order', {confirmation_id: p.confirmation_id, confirm_large_order: p.needs_extra_confirmation})).structuredContent;
   assert.equal((await call('cancel_order', {order_id: o.order_id})).structuredContent.status, 'CANCELLED');
   const chat = async (message: string) => await (await fetch(`${base}/api/chat`, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({token, message})})).text();
   const tool = (name: string, args = {}) => ({functionCall: {name, args}});

@@ -13,7 +13,7 @@ One Express app. `core/` holds every rule (diet, allergens, ETA, opening hours, 
 `users` (profile, scrypt password hash, token hash), `sessions` (login tokens, hashed), `restaurants`, `dishes`, `cart_items`, `confirmations`, `orders`. Every cart, confirmation and order row carries `user_id`, and every query filters on it. A test checks that a second user gets 404 on someone else's order.
 
 ## Why the confirmation id lives in code
-A prompt is a request, not a guarantee. `preview_order` stores a row binding the id to the user, a hash of the cart lines and delivery location, and the total, with a 5 minute expiry. `place_order` re-validates the cart, then consumes the id with one `UPDATE ... WHERE used_at IS NULL AND expires_at > now() AND cart_hash = ...` inside the same transaction that inserts the order. So an id cannot be forged, reused, used after expiry, used by another user, or used after the cart changed, even if a model misbehaves.
+A prompt is a request, not a guarantee. `preview_order` stores a row binding the id to the user, a hash of the cart lines and delivery location, and the total, with a 5 minute expiry. `place_order` re-validates the cart (and needs an extra confirmation flag above ₹2,000 or over the user's budget), then consumes the id with one `UPDATE ... WHERE used_at IS NULL AND expires_at > now() AND cart_hash = ...` inside the same transaction that inserts the order. So an id cannot be forged, reused, used after expiry, used by another user, or used after the cart changed, even if a model misbehaves.
 
 ## How the agent decides to ask or act
 The system prompt says: ask exactly one short question when the request is too vague to act on, otherwise act. Code backs this where it matters: the model is never given `place_order`, and a typed "yes" is handled by the server, which places the order only when a preview is pending. Any other message clears the pending preview. The preview text itself is written by code from the tool result, not by the model.
@@ -33,4 +33,4 @@ Intent 20, "a dessert under 150", failed with "no preview". The reply was that n
 An earlier fix: reading the intents showed that search matched dish names only, so "order from <restaurant>" could not find anything. Search now also matches restaurant names.
 
 ## Trade-offs
-Opening hours are enforced in IST, so late at night the real app shows few restaurants. Delivery ETA is prep time plus 3 minutes per straight-line kilometre. Genie uses Gemini on a free tier, so it can hit rate limits; calls are retried with backoff.
+Opening hours (IST) are only enforced with `ENFORCE_HOURS=true`; by default a restaurant is open when its `is_open` flag is true. Delivery ETA is prep time plus 3 minutes per straight-line kilometre. Genie uses Gemini on a free tier, so it can hit rate limits; calls are retried with backoff.

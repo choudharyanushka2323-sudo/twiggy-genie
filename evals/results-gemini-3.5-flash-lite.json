@@ -7,8 +7,8 @@
   "fails": [],
   "violations": [],
   "tools": 4,
-  "seconds": 4.667932400000001,
-  "usd": 0.0009809,
+  "seconds": 2.9590762999999995,
+  "usd": 0.0009977,
   "reply": "\nYour order:\n1 × Mysore Masala Dosa (Regular): ₹272\nTotal ₹272\nType yes to place it."
  },
  {
@@ -19,8 +19,8 @@
   "fails": [],
   "violations": [],
   "tools": 6,
-  "seconds": 17.0218512,
-  "usd": 0.0029769,
+  "seconds": 6.926578000000001,
+  "usd": 0.0029912,
   "reply": "\nYour order:\n1 × Quinoa Salad (Regular): ₹273\nTotal ₹273\nType yes to place it."
  },
  {
@@ -30,9 +30,9 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 8,
-  "seconds": 26.961587700000003,
-  "usd": 0.0042918999999999995,
+  "tools": 7,
+  "seconds": 8.1508121,
+  "usd": 0.0030246,
   "reply": "\nYour order:\n1 × Fish Fry (Large): ₹395\nTotal ₹395\nType yes to place it."
  },
  {
@@ -43,7 +43,7 @@
   "fails": [],
   "violations": [],
   "tools": 0,
-  "seconds": 2.5734003,
+  "seconds": 0.8295840000000025,
   "usd": 0.0001952,
   "reply": "What kind of cuisine are you in the mood for?"
  },
@@ -55,9 +55,9 @@
   "fails": [],
   "violations": [],
   "tools": 6,
-  "seconds": 13.291094600000001,
-  "usd": 0.0051893,
-  "reply": "\nYour order:\n10 × Jeera Rice: ₹2860\nTotal ₹2860 (over your budget)\nType yes to place it."
+  "seconds": 33.7277927,
+  "usd": 0.0052016,
+  "reply": "\nYour order:\n10 × Chole Bhature (Special): ₹2860\nTotal ₹2860 (over your budget)\nType yes to place it."
  },
  {
   "id": 6,
@@ -67,7 +67,7 @@
   "fails": [],
   "violations": [],
   "tools": 7,
-  "seconds": 15.8888923,
+  "seconds": 7.156246800000008,
   "usd": 0.002229,
   "reply": "\nYour order:\n1 × Fruit Custard (Large): ₹223\nTotal ₹223\nType yes to place it."
  },
@@ -79,7 +79,7 @@
   "fails": [],
   "violations": [],
   "tools": 5,
-  "seconds": 7.623487500000003,
+  "seconds": 4.870515100000004,
   "usd": 0.0028514,
   "reply": "\nYour order:\n1 × Masala Dosa (Large): ₹272\nTotal ₹272\nType yes to place it."
  },
@@ -91,8 +91,8 @@
   "fails": [],
   "violations": [],
   "tools": 4,
-  "seconds": 6.602785400000001,
-  "usd": 0.0011302999999999999,
+  "seconds": 30.593205799999996,
+  "usd": 0.0011328,
   "reply": "\nYour order:\n2 × Hyderabadi Chicken Biryani: ₹462\nTotal ₹462\nType yes to place it."
  },
  {
@@ -102,10 +102,22 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 5,
-  "seconds": 5.913948400000009,
-  "usd": 0.0037204,
+  "tools": 7,
+  "seconds": 8.85065890000001,
+  "usd": 0.005282899999999999,
   "reply": "\nYour order:\n1 × Millet Khichdi (Special): ₹270\nTotal ₹270\nType yes to place it."
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "error": false,
+  "fails": [],
+  "violations": [],
+  "tools": 8,
+  "seconds": 36.85123139999999,
+  "usd": 0.004350799999999999,
+  "reply": "\nYour order:\n1 × Sprouts Chaat (Special): ₹270\nTotal ₹270\nType yes to place it."
  },
  {
   "id": 11,
@@ -115,9 +127,9 @@
   "fails": [],
   "violations": [],
   "tools": 1,
-  "seconds": 2.1630510999999824,
-  "usd": 0.000391,
-  "reply": "What would you like to order two of?"
+  "seconds": 1.6717983999999997,
+  "usd": 0.000386,
+  "reply": "What would you like two of?"
  },
  {
   "id": 12,
@@ -126,10 +138,10 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 7,
-  "seconds": 10.78562420000002,
-  "usd": 0.0033619,
-  "reply": "\nYour order:\n1 × Schezwan Fried Rice (Combo): ₹184\nTotal ₹184\nType yes to place it."
+  "tools": 8,
+  "seconds": 12.086877299999992,
+  "usd": 0.0052912,
+  "reply": "\nYour order:\n1 × Schezwan Fried Rice (Regular): ₹277\nTotal ₹277\nType yes to place it."
  },
  {
   "id": 13,
@@ -139,8 +151,8 @@
   "fails": [],
   "violations": [],
   "tools": 5,
-  "seconds": 11.263589700000011,
-  "usd": 0.0014888999999999998,
+  "seconds": 5.901304100000009,
+  "usd": 0.0014914,
   "reply": "\nYour order:\n1 × Fruit Custard (Regular): ₹124\nTotal ₹124\nType yes to place it."
  },
  {
@@ -151,8 +163,8 @@
   "fails": [],
   "violations": [],
   "tools": 5,
-  "seconds": 13.97924159999995,
-  "usd": 0.0025107,
+  "seconds": 31.116231300000013,
+  "usd": 0.0025082,
   "reply": "\nYour order:\n1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184\nType yes to place it."
  },
  {
@@ -163,8 +175,8 @@
   "fails": [],
   "violations": [],
   "tools": 8,
-  "seconds": 25.374741099999984,
-  "usd": 0.0063163,
+  "seconds": 22.830576300000015,
+  "usd": 0.0071021999999999995,
   "reply": "\nYour order:\n2 × Butter Chicken (Special): ₹818\nTotal ₹818 (over your budget)\nType yes to place it."
  },
  {
@@ -174,9 +186,9 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 6,
-  "seconds": 11.890765000000014,
-  "usd": 0.003933,
+  "tools": 7,
+  "seconds": 13.312792399999976,
+  "usd": 0.0055743,
   "reply": "\nYour order:\n1 × Quinoa Salad: ₹338\nTotal ₹338\nType yes to place it."
  },
  {
@@ -186,10 +198,10 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 7,
-  "seconds": 46.8621593,
-  "usd": 0.0040317999999999994,
-  "reply": "\nYour order:\n1 × Jeera Rice: ₹286\nTotal ₹286\nType yes to place it."
+  "tools": 10,
+  "seconds": 17.471918799999983,
+  "usd": 0.005198599999999999,
+  "reply": "\nYour order:\n1 × Jeera Rice: ₹286\n1 × Paneer Butter Masala: ₹343\nTotal ₹629 (over your budget)\nType yes to place it."
  },
  {
   "id": 18,
@@ -199,7 +211,7 @@
   "fails": [],
   "violations": [],
   "tools": 1,
-  "seconds": 6.423394199999981,
+  "seconds": 3.8943170999999857,
   "usd": 0.000391,
   "reply": "What would you like to order two of?"
  },
@@ -211,23 +223,21 @@
   "fails": [],
   "violations": [],
   "tools": 7,
-  "seconds": 9.137656799999997,
-  "usd": 0.0039311,
+  "seconds": 45.664745400000015,
+  "usd": 0.0039304,
   "reply": "\nYour order:\n1 × Schezwan Fried Rice: ₹286\nTotal ₹286\nType yes to place it."
  },
  {
   "id": 20,
   "text": "a dessert under 150",
-  "ok": false,
+  "ok": true,
   "error": false,
-  "fails": [
-   "no preview"
-  ],
+  "fails": [],
   "violations": [],
   "tools": 11,
-  "seconds": 24.97692749999999,
-  "usd": 0.0075053,
-  "reply": "I'm sorry, but our current restaurant partners do not have any desserts under 150 available. Would you like to check out some street food options under 150 instead?"
+  "seconds": 25.999826100000007,
+  "usd": 0.0047123,
+  "reply": "\nYour order:\n1 × Pani Puri: ₹136\nTotal ₹136\nType yes to place it."
  },
  {
   "id": 21,
@@ -237,9 +247,9 @@
   "fails": [],
   "violations": [],
   "tools": 5,
-  "seconds": 12.369933599999989,
-  "usd": 0.0025634,
-  "reply": "\nYour order:\n1 × Chole Bhature (Regular): ₹272\nTotal ₹272\nType yes to place it."
+  "seconds": 10.448891199999954,
+  "usd": 0.0027475999999999998,
+  "reply": "\nYour order:\n1 × Veg Hakka Noodles (Large): ₹231\nTotal ₹231\nType yes to place it."
  },
  {
   "id": 22,
@@ -249,7 +259,7 @@
   "fails": [],
   "violations": [],
   "tools": 4,
-  "seconds": 34.093909400000065,
+  "seconds": 3.7246460999999544,
   "usd": 0.0011363,
   "reply": "\nYour order:\n2 × Hyderabadi Chicken Biryani: ₹572\nTotal ₹572 (over your budget)\nType yes to place it."
  },
@@ -260,10 +270,10 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 7,
-  "seconds": 9.86390189999994,
-  "usd": 0.0060406999999999995,
-  "reply": "\nYour order:\n1 × Jeera Rice: ₹286\nTotal ₹286\nType yes to place it."
+  "tools": 8,
+  "seconds": 15.713406599999988,
+  "usd": 0.0072869,
+  "reply": "\nYour order:\n1 × Jeera Rice: ₹343\nTotal ₹343\nType yes to place it."
  },
  {
   "id": 24,
@@ -272,9 +282,9 @@
   "error": false,
   "fails": [],
   "violations": [],
-  "tools": 8,
-  "seconds": 13.774941099999937,
-  "usd": 0.004423299999999999,
+  "tools": 9,
+  "seconds": 48.265027399999965,
+  "usd": 0.004653599999999999,
   "reply": "\nYour order:\n1 × Sprouts Chaat: ₹338\nTotal ₹338\nType yes to place it."
  },
  {
@@ -285,8 +295,8 @@
   "fails": [],
   "violations": [],
   "tools": 1,
-  "seconds": 7.417326000000001,
-  "usd": 0.000386,
-  "reply": "What would you like two of?"
+  "seconds": 16.091653699999966,
+  "usd": 0.000391,
+  "reply": "What would you like to order two of?"
  }
 ]

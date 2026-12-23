@@ -29,11 +29,12 @@ export const previewOrder = (db: DB, userId: string, now = new Date()) => tx(db,
   const c = await loadCart(db, userId, now);
   const id = (await db.query('insert into confirmations(user_id,cart_hash,total,expires_at) values($1,$2,$3,$4) returning id',
     [userId, c.hash, c.total, new Date(+now + 5*60_000)])).rows[0].id;
-  return {confirmation_id: id as string, items: c.lines, total: c.total, over_budget: c.total > c.user.budget, needs_extra_confirmation: c.total > 2000};
+  const reason = c.total > 2000 ? 'LARGE' : c.total > c.user.budget ? 'OVER_BUDGET' : null;
+  return {confirmation_id: id as string, items: c.lines, total: c.total, over_budget: c.total > c.user.budget, needs_extra_confirmation: reason !== null, extra_confirmation_reason: reason, budget: c.user.budget as number};
 });
 export const placeOrder = (db: DB, userId: string, confirmationId: string, largeOrderOk = false, now = new Date()) => tx(db, async () => {
   const c = await loadCart(db, userId, now);
-  if (c.total > 2000 && !largeOrderOk) throw new Error('LARGE_ORDER_NOT_CONFIRMED');
+  if ((c.total > 2000 || c.total > c.user.budget) && !largeOrderOk) throw new Error('EXTRA_CONFIRMATION_REQUIRED');
   const used = await db.query(`update confirmations set used_at=$4 where id=$1 and user_id=$2 and cart_hash=$3
     and used_at is null and expires_at>$4 returning id`, [confirmationId, userId, c.hash, now]);
   if (!used.rows.length) throw new Error('INVALID_CONFIRMATION');
