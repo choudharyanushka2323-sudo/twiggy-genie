@@ -1,9 +1,11 @@
-import express from 'express'; import { createHash } from 'node:crypto'; import { z } from 'zod';
+import express from 'express'; import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { previewOrder, placeOrder, type DB } from '../core/orders.ts';
 import * as shop from '../core/shop.ts';
 import { createEvalUser } from './evalToken.ts';
+import { rest } from './rest.ts';
+import { bearer, userIdFromToken } from './users.ts';
 export type WithDb = <T>(fn: (db: DB) => Promise<T>) => Promise<T>;
 
 const dish = z.object({dish_id: z.string(), name: z.string(), price: z.number(), spice_level: z.number(), allergens: z.array(z.string()), eta_minutes: z.number()});
@@ -43,13 +45,13 @@ export function createApp(withDb: WithDb) {
     try { const p = profile.parse(req.body); res.json(await withDb(db => createEvalUser(db, p))); }
     catch { res.status(400).json({error: 'INVALID_PROFILE'}); }
   });
+  rest(app, withDb);
   app.all('/mcp', async (req, res) => {
     try {
-      const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
-      const u = token && (await withDb(db => db.query('select id from users where token_hash=$1', [createHash('sha256').update(token).digest('hex')]))).rows[0];
-      if (!u) return void res.status(401).json({error: 'UNAUTHORIZED'});
+      const id = await withDb(db => userIdFromToken(db, bearer(req)));
+      if (!id) return void res.status(401).json({error: 'UNAUTHORIZED'});
       if (req.method !== 'POST') return void res.status(405).end();
-      const server = mcp(withDb, u.id);
+      const server = mcp(withDb, id);
       const transport = new StreamableHTTPServerTransport({sessionIdGenerator: undefined});
       res.on('close', () => server.close());
       await server.connect(transport); await transport.handleRequest(req, res, req.body);

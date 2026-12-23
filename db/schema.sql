@@ -7,3 +7,4 @@ create table cart_items(user_id uuid references users, dish_id text references d
 create table confirmations(id uuid primary key default gen_random_uuid(), user_id uuid not null references users, cart_hash text not null, total int not null, expires_at timestamptz not null, used_at timestamptz);
 create table orders(id uuid primary key default gen_random_uuid(), user_id uuid not null references users, confirmation_id uuid unique not null references confirmations,
  items jsonb not null, total int not null, status text not null default 'PLACED', created_at timestamptz default now());
+create table if not exists sessions(token_hash text primary key, user_id uuid not null references users on delete cascade, created_at timestamptz default now());

@@ -1,0 +1,37 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {createApp, type WithDb} from '../server/app.ts';
+test('auth, REST ordering and isolation', async () => {
+  const db = new PGlite(); await db.exec(readFileSync('db/schema.sql','utf8'));
+  for (const n of ['restaurants','dishes']) await db.query(`insert into ${n} select * from json_populate_recordset(null::${n}, $1)`, [readFileSync(`data/${n}.json`,'utf8')]);
+  await db.query(`update restaurants set open_hours='00:00-24:00'`);
+  let queue: Promise<unknown> = Promise.resolve();
+  const withDb: WithDb = fn => { const r = queue.then(() => fn(db as any)); queue = r.catch(() => {}); return r; };
+  const server = createApp(withDb).listen(0); const base = `http://127.0.0.1:${(server.address() as any).port}`;
+  const api = async (method: string, path: string, body?: object, token?: string) => {
+    const r = await fetch(base + path, {method, headers: {'content-type': 'application/json', ...(token ? {authorization: `Bearer ${token}`} : {})}, body: body && JSON.stringify(body)});
+    return {status: r.status, body: await r.json() as any};
+  };
+  const me = {email: 'A@x.com', password: 'longenough1', diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500};
+  const a = await api('POST', '/api/auth/signup', me); assert.equal(a.status, 201);
+  assert.equal((await api('POST', '/api/auth/signup', me)).status, 409);
+  assert.equal((await api('POST', '/api/auth/signup', {...me, email: 'b@x.com', password: 'short'})).status, 400);
+  assert.equal((await api('POST', '/api/auth/login', {email: 'a@x.com', password: 'wrongwrong'})).status, 401);
+  const tok = (await api('POST', '/api/auth/login', {email: 'a@x.com', password: 'longenough1'})).body.token;
+  assert.equal((await api('GET', '/api/me', undefined, tok)).body.diet, 'veg');
+  assert.equal((await api('GET', '/api/me')).status, 401);
+  const found = (await api('GET', '/api/restaurants?max_price=300', undefined, tok)).body.restaurants[0];
+  const dish = found.dishes[0].dish_id;
+  assert.equal((await api('PUT', `/api/cart/items/${dish}`, {quantity: 1}, tok)).status, 200);
+  assert.equal((await api('PUT', '/api/cart/items/D0002', {quantity: 1}, tok)).status >= 400, true);
+  await db.query('update restaurants set is_open=false where id=$1', [found.restaurant_id]);
+  assert.equal((await api('POST', '/api/orders/preview', undefined, tok)).body.error, 'RESTAURANT_CLOSED');
+  await db.query('update restaurants set is_open=true where id=$1', [found.restaurant_id]);
+  const p = (await api('POST', '/api/orders/preview', undefined, tok)).body;
+  const o = await api('POST', '/api/orders', {confirmation_id: p.confirmation_id}, tok); assert.equal(o.status, 201);
+  assert.equal((await api('GET', `/api/orders/${o.body.order_id}`, undefined, tok)).status, 200);
+  const b = (await api('POST', '/api/eval/token', {diet: 'nonveg', city: 'Bengaluru'})).body.token;
+  assert.equal((await api('GET', `/api/orders/${o.body.order_id}`, undefined, b)).status, 404);
+  assert.equal((await api('POST', `/api/orders/${o.body.order_id}/cancel`, undefined, b)).status, 409);
+  server.close();
+});
