@@ -28,7 +28,7 @@ Passwords use scrypt with a per-user salt. Tokens are random, only their SHA-256
 Cart changes and placement lock the user's row, so two requests cannot place the same cart twice.
 
 ## One eval failure
-Intent 20, "a dessert under 150", failed with "no preview". The reply was that no dessert was available and offered street food instead. I checked the data: the 21 dishes at ₹150 or less that are safe for that user (veg, tree-nut allergy, Mumbai) in open restaurants are all street food. The agent was right and the scorer, which expected a preview, was wrong. The dataset has no dish category, so a scorer cannot tell a dessert from the name alone. I have kept the result as reported and noted it here instead of changing the score.
+In my first full run, intent 20, "a dessert under 150", failed with "no preview". The agent said no dessert was available and offered street food. I checked the data: the 21 dishes at ₹150 or less that are safe for that user (veg, tree-nut allergy, Mumbai) in open restaurants are all street food. So the agent was right and my scorer, which requires a preview, was too strict. I did not change the scorer. In the final run (25/25) the model picked a street food alternative and previewed it, so the case passed. That pass depends on model behaviour, not on a scorer fix. Results vary between runs, and the 25 intents contain only 13 distinct requests, so 25/25 overstates coverage.
 
 An earlier fix: reading the intents showed that search matched dish names only, so "order from <restaurant>" could not find anything. Search now also matches restaurant names.
 
